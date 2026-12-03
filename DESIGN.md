@@ -80,14 +80,16 @@ The command-line interface for v1 is fixed as follows.
 ### `serve`
 
 ```
-pocketsshd serve --listen <addr> --host-key <file> --authorized-keys <file> \
+pocketsshd serve --listen <addr> [--host-key <file>] --authorized-keys <file> \
   [--sftp] [--enable-shell] [--shell <path>] [--allow <host:port>]... \
   [--socket-activation] [--idle-timeout <dur>] [--max-conns <n>] \
   [--max-channels <n>]
 ```
 
 - `--listen` defaults to `127.0.0.1:2222`.
-- `--host-key` is an ed25519 private key in PKCS#8 PEM.
+- `--host-key` is an ed25519 private key in PKCS#8 PEM. When omitted,
+  `pocketsshd` generates an ephemeral in-memory host key and logs a warning
+  with its fingerprint. The fingerprint changes on every restart.
 - `--authorized-keys` is an OpenSSH `authorized_keys` file; options in front of
   keys are ignored.
 - `--sftp` enables the `sftp` subsystem (default `true`).

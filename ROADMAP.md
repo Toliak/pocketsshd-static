@@ -15,6 +15,7 @@ scope.
 - [x] Static build with `CGO_ENABLED=0`; interactive sessions need a shell and
       a devpts mount at runtime.
 - [x] Socket activation via `LISTEN_PID`/`LISTEN_FDS`.
+- [x] Ephemeral in-memory host key when `--host-key` is omitted.
 
 ## Phases
 

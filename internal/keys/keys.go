@@ -11,6 +11,15 @@ import (
 	"golang.org/x/crypto/ssh"
 )
 
+// GenerateSigner creates a new ed25519 host key in memory without persisting it.
+func GenerateSigner() (ssh.Signer, error) {
+	_, priv, err := ed25519.GenerateKey(rand.Reader)
+	if err != nil {
+		return nil, err
+	}
+	return ssh.NewSignerFromKey(priv)
+}
+
 // Generate writes a new ed25519 private key to path (mode 0600) and returns the
 // SHA256 fingerprint of its public key.
 func Generate(path string) (string, error) {

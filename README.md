@@ -22,11 +22,15 @@ binary (`--shell`, default `/bin/sh`) and a mounted devpts (`/dev/ptmx` and
 Run these from the `pocketsshd-static` directory. The default listen address is
 `127.0.0.1:2222`.
 
-Generate a host key and note the printed `SHA256:...` fingerprint:
+Generate a persistent host key and note the printed `SHA256:...` fingerprint:
 
 ```sh
 ./bin/pocketsshd keygen --out host_ed25519
 ```
+
+Generating a key is optional. If `--host-key` is omitted, `pocketsshd` creates
+an ephemeral in-memory host key and logs its fingerprint. The fingerprint
+changes on every restart, so clients cannot pin it.
 
 Create `authorized_keys` from an existing client key. This derives the public
 key from a private key with `ssh-keygen`:

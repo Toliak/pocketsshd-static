@@ -48,7 +48,7 @@ func Serve(ctx context.Context, cfg Config) error {
 		log = slog.Default()
 	}
 
-	signer, err := keys.LoadSigner(cfg.HostKey)
+	signer, err := hostKeySigner(cfg, log)
 	if err != nil {
 		return err
 	}
@@ -179,6 +179,19 @@ func serveConn(c net.Conn, scfg *ssh.ServerConfig, sess *session.Handler, pol *p
 			_ = nc.Reject(ssh.UnknownChannelType, "unsupported channel type")
 		}
 	}
+}
+
+func hostKeySigner(cfg Config, log *slog.Logger) (ssh.Signer, error) {
+	if cfg.HostKey != "" {
+		return keys.LoadSigner(cfg.HostKey)
+	}
+	signer, err := keys.GenerateSigner()
+	if err != nil {
+		return nil, fmt.Errorf("generate ephemeral host key: %w", err)
+	}
+	log.Warn("no --host-key configured; using an ephemeral in-memory host key; the fingerprint will change on restart",
+		"fingerprint", ssh.FingerprintSHA256(signer.PublicKey()))
+	return signer, nil
 }
 
 func listen(cfg Config) (net.Listener, error) {

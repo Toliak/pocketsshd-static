@@ -56,7 +56,7 @@ run "pocketsshd <command> -h" for flags`)
 func serve(args []string) {
 	fs := flag.NewFlagSet("serve", flag.ExitOnError)
 	listen := fs.String("listen", "127.0.0.1:2222", "listen address")
-	hostKey := fs.String("host-key", "", "ed25519 host key path")
+	hostKey := fs.String("host-key", "", "ed25519 host key path (omit for an ephemeral in-memory key)")
 	authKeys := fs.String("authorized-keys", "", "authorized_keys path")
 	enableSFTP := fs.Bool("sftp", true, "enable the sftp subsystem")
 	enableShell := fs.Bool("enable-shell", true, "allow interactive shell and PTY requests")
@@ -70,9 +70,6 @@ func serve(args []string) {
 	fs.Var(&allow, "allow", "allowed destination host:port (repeatable; port may be '*')")
 	_ = fs.Parse(args)
 
-	if *hostKey == "" {
-		fatal(fmt.Errorf("serve: --host-key is required"))
-	}
 	if *authKeys == "" {
 		fatal(fmt.Errorf("serve: --authorized-keys is required"))
 	}
