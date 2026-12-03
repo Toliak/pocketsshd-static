@@ -99,8 +99,9 @@ pocketsshd serve --listen <addr> [--host-key <file>] --authorized-keys <file> \
 - `--shell` selects the shell binary used for `exec` and the interactive shell
   (default `/bin/sh`).
 - `--allow` is repeatable and takes `host:port`; the port may be `*`.
-  - When no `--allow` is given, the default policy is loopback-only:
-    `127.0.0.1:*`, `::1:*`, and `localhost:*`.
+  - When no `--allow` is given, the default policy allows any destination:
+    `0.0.0.0:*`.
+  - The host `0.0.0.0` is a wildcard matching any destination host.
   - `localhost`, `127.0.0.1`, and `::1` are treated as equivalent. Other
     `127/8` addresses such as `127.10.3.1` remain distinct.
   - IPv6 destinations are bracketed, for example `[::1]:*`.

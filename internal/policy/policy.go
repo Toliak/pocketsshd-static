@@ -10,6 +10,8 @@ import (
 	"strings"
 )
 
+const anyHost = "0.0.0.0"
+
 type rule struct {
 	host string
 	port string // "*" or a decimal port
@@ -20,12 +22,10 @@ type Policy struct {
 	rules []rule
 }
 
-// Default exposes loopback destinations only.
+// Default allows any destination host:port.
 func Default() *Policy {
 	return &Policy{rules: []rule{
-		{host: "127.0.0.1", port: "*"},
-		{host: "::1", port: "*"},
-		{host: "localhost", port: "*"},
+		{host: anyHost, port: "*"},
 	}}
 }
 
@@ -85,7 +85,7 @@ func (p *Policy) AllowBind(host string, port uint32) error {
 func (p *Policy) match(host string, port uint32) bool {
 	want := strconv.FormatUint(uint64(port), 10)
 	for _, r := range p.rules {
-		if !sameHost(r.host, host) {
+		if !r.matchHost(host) {
 			continue
 		}
 		if r.port == "*" || r.port == want {
@@ -97,11 +97,18 @@ func (p *Policy) match(host string, port uint32) bool {
 
 func (p *Policy) matchHost(host string) bool {
 	for _, r := range p.rules {
-		if sameHost(r.host, host) {
+		if r.matchHost(host) {
 			return true
 		}
 	}
 	return false
+}
+
+func (r rule) matchHost(host string) bool {
+	if r.host == anyHost {
+		return true
+	}
+	return sameHost(r.host, host)
 }
 
 // sameHost treats localhost/127.0.0.1/::1 as one name, but keeps other 127/8

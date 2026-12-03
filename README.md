@@ -94,9 +94,10 @@ and forwards to `127.0.0.1:3000` on the client side.
 ssh -p 2222 -i ~/.ssh/id_ed25519 -R 9000:127.0.0.1:3000 user@127.0.0.1
 ```
 
-By default only loopback destinations are allowed. Use repeatable
-`--allow <host:port>` flags (port may be `*`) to permit others, for example
-`--allow 10.0.0.5:5432`.
+By default all forwarding destinations are allowed. Use repeatable
+`--allow <host:port>` flags (port may be `*`) to restrict forwarding to a
+list, for example `--allow 10.0.0.5:5432`. The host `0.0.0.0` matches any
+destination.
 
 ## Not implemented
 

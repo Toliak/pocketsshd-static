@@ -2,20 +2,30 @@ package policy
 
 import "testing"
 
-func TestDefaultAllowsLoopbackOnly(t *testing.T) {
+func TestDefaultAllowsAnyDestination(t *testing.T) {
 	p, err := Parse(nil)
 	if err != nil {
 		t.Fatalf("parse: %v", err)
 	}
-	for _, host := range []string{"127.0.0.1", "localhost", "::1"} {
+	for _, host := range []string{"127.0.0.1", "localhost", "::1", "127.10.3.1", "10.0.0.1", "example.com"} {
 		if _, err := p.Allow(host, 8080); err != nil {
 			t.Errorf("Allow(%q): %v", host, err)
 		}
 	}
-	for _, host := range []string{"127.10.3.1", "10.0.0.1", "example.com"} {
-		if _, err := p.Allow(host, 8080); err == nil {
-			t.Errorf("Allow(%q) should be denied", host)
+}
+
+func TestWildcardRule(t *testing.T) {
+	p, err := Parse([]string{"0.0.0.0:*"})
+	if err != nil {
+		t.Fatalf("parse: %v", err)
+	}
+	for _, host := range []string{"127.0.0.1", "10.9.9.9", "example.com"} {
+		if _, err := p.Allow(host, 8080); err != nil {
+			t.Errorf("Allow(%q): %v", host, err)
 		}
+	}
+	if err := p.AllowBind("10.9.9.9", 8080); err != nil {
+		t.Errorf("AllowBind: %v", err)
 	}
 }
 
