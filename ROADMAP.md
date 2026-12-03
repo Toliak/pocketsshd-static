@@ -16,6 +16,7 @@ scope.
       a devpts mount at runtime.
 - [x] Socket activation via `LISTEN_PID`/`LISTEN_FDS`.
 - [x] Ephemeral in-memory host key when `--host-key` is omitted.
+- [x] Opt-in binary-level e2e suite for the compiled CLI and OpenSSH client.
 
 ## Phases
 

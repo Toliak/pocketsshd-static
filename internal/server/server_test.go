@@ -109,54 +109,6 @@ func startServer(t *testing.T, sftpEnabled bool, allow []string, opts ...func(*s
 	return &testServer{addr: ln.Addr().String(), home: home, client: client}
 }
 
-func TestEphemeralHostKey(t *testing.T) {
-	s := startServer(t, false, nil, func(c *server.Config) { c.HostKey = "" })
-	sess, err := s.client.NewSession()
-	if err != nil {
-		t.Fatalf("session: %v", err)
-	}
-	defer sess.Close()
-
-	out, err := sess.CombinedOutput("printf hello")
-	if err != nil {
-		t.Fatalf("exec: %v", err)
-	}
-	if got := string(out); got != "hello" {
-		t.Fatalf("output = %q, want %q", got, "hello")
-	}
-}
-
-func TestMissingHostKeyFails(t *testing.T) {
-	home := t.TempDir()
-	err := server.Serve(context.Background(), server.Config{
-		HostKey:        filepath.Join(home, "missing_host_key"),
-		AuthorizedKeys: filepath.Join(home, "authorized_keys"),
-	})
-	if err == nil {
-		t.Fatal("serve succeeded with missing host key")
-	}
-	if !strings.Contains(err.Error(), "read key") {
-		t.Fatalf("error = %v, want read key error", err)
-	}
-}
-
-func TestExec(t *testing.T) {
-	s := startServer(t, false, nil)
-	sess, err := s.client.NewSession()
-	if err != nil {
-		t.Fatalf("session: %v", err)
-	}
-	defer sess.Close()
-
-	out, err := sess.CombinedOutput("printf hello")
-	if err != nil {
-		t.Fatalf("exec: %v", err)
-	}
-	if string(out) != "hello" {
-		t.Fatalf("output = %q, want %q", out, "hello")
-	}
-}
-
 func TestExecExitStatus(t *testing.T) {
 	s := startServer(t, false, nil)
 	sess, err := s.client.NewSession()

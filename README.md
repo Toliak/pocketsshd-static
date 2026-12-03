@@ -111,6 +111,21 @@ The following are intentionally out of scope:
 Chroot confinement and per-key `authorized_keys` options (`command=`,
 `restrict`, ...) are not implemented yet; whether to add them is undecided.
 
+## Testing
+
+Run the fast Go suite:
+
+```sh
+go test -race -count=1 ./...
+```
+
+Run the opt-in binary-level e2e suite. It builds `bin/pocketsshd`, starts the
+compiled server, and exercises the CLI and SSH protocol end to end:
+
+```sh
+make e2e
+```
+
 ## systemd --user with socket activation
 
 With socket activation, systemd owns the listening socket and passes it to

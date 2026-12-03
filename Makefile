@@ -2,7 +2,7 @@ GO ?= go
 BIN := bin
 BINARY := $(BIN)/pocketsshd
 
-.PHONY: all build test test-race lint verify check clean
+.PHONY: all build test test-race e2e lint verify check clean
 
 all: build
 
@@ -15,6 +15,9 @@ test:
 
 test-race:
 	$(GO) test -race ./...
+
+e2e: build
+	POCKETSSHD_E2E=1 $(GO) test -tags=e2e -count=1 ./e2e
 
 lint:
 	@out="$$(gofmt -l .)"; if [ -n "$$out" ]; then echo "gofmt needed:"; echo "$$out"; exit 1; fi
