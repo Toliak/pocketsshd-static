@@ -1,6 +1,6 @@
 # pocketsshd-static Roadmap
 
-Target: version `0.2.0`, protocol `2`. Items are not committed beyond that
+Target: the current release in `VERSION`, protocol `2`. Items are not committed beyond that
 scope.
 
 ## v0.2 scope (implemented)

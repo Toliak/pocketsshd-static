@@ -12,15 +12,13 @@ import (
 	"strings"
 	"syscall"
 
+	pocketsshd "github.com/toliak/pocketsshd-static"
 	"github.com/toliak/pocketsshd-static/internal/keys"
 	"github.com/toliak/pocketsshd-static/internal/limits"
 	"github.com/toliak/pocketsshd-static/internal/server"
 )
 
-const (
-	version  = "0.2.0"
-	protocol = 2
-)
+const protocol = 2
 
 var features = []string{"exec", "shell", "sftp", "pty", "direct-tcpip", "tcpip-forward"}
 
@@ -124,14 +122,14 @@ func printVersion(args []string) {
 			Version  string   `json:"version"`
 			Protocol int      `json:"protocol"`
 			Features []string `json:"features"`
-		}{version, protocol, features})
+		}{pocketsshd.Version, protocol, features})
 		if err != nil {
 			fatal(err)
 		}
 		fmt.Println(string(b))
 		return
 	}
-	fmt.Printf("pocketsshd %s (protocol %d)\n", version, protocol)
+	fmt.Printf("pocketsshd %s (protocol %d)\n", pocketsshd.Version, protocol)
 }
 
 func fatal(err error) {

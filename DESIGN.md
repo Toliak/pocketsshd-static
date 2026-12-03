@@ -5,7 +5,8 @@ focused replacement for stock OpenSSH `sshd` on a "park" of disposable
 development nodes. It is not an overlay or a VPN: it knows nothing about nodes,
 parks, or routing between them.
 
-This document describes the design for version `0.2.0`, protocol `2`.
+This document describes the design for the current release (see `VERSION`),
+protocol `2`.
 
 ## Problem and motivation
 
@@ -31,7 +32,7 @@ a devpts mount at runtime.
   shell binary and a devpts mount at runtime; PTY support targets Linux.
 - Same-user only: the SSH username is cosmetic and ignored; every session runs
   as the process uid.
-- Version `0.2.0`, protocol `2`.
+- Version: see `VERSION`, protocol `2`.
 - No Go dependency on the sibling `sshnet` module, and it does not import it.
 
 ## Out of scope
@@ -128,7 +129,7 @@ pocketsshd version [--json]
 Prints human-readable text, or with `--json` exactly:
 
 ```json
-{"version":"0.2.0","protocol":2,"features":["exec","shell","sftp","pty","direct-tcpip","tcpip-forward"]}
+{"version":"<VERSION>","protocol":2,"features":["exec","shell","sftp","pty","direct-tcpip","tcpip-forward"]}
 ```
 
 ## Protocol behavior
