@@ -1,4 +1,4 @@
-// Command pocketsshd-static is a small, rootless, same-user SSH server.
+// Command pocketsshd is a small, rootless, same-user SSH server.
 package main
 
 import (
@@ -43,14 +43,14 @@ func main() {
 }
 
 func usage() {
-	fmt.Fprintln(os.Stderr, `pocketsshd-static <command>
+	fmt.Fprintln(os.Stderr, `pocketsshd <command>
 
 commands:
   serve    run the SSH server
   keygen   generate an ed25519 host key and print its fingerprint
   version  print version and capabilities
 
-run "pocketsshd-static <command> -h" for flags`)
+run "pocketsshd <command> -h" for flags`)
 }
 
 func serve(args []string) {
@@ -77,7 +77,7 @@ func serve(args []string) {
 		fatal(fmt.Errorf("serve: --authorized-keys is required"))
 	}
 	if os.Geteuid() == 0 {
-		slog.Warn("pocketsshd-static is running as root; it is designed for a single non-root user")
+		slog.Warn("pocketsshd is running as root; it is designed for a single non-root user")
 	}
 
 	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
@@ -134,11 +134,11 @@ func printVersion(args []string) {
 		fmt.Println(string(b))
 		return
 	}
-	fmt.Printf("pocketsshd-static %s (protocol %d)\n", version, protocol)
+	fmt.Printf("pocketsshd %s (protocol %d)\n", version, protocol)
 }
 
 func fatal(err error) {
-	fmt.Fprintln(os.Stderr, "pocketsshd-static:", err)
+	fmt.Fprintln(os.Stderr, "pocketsshd:", err)
 	os.Exit(1)
 }
 

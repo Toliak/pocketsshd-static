@@ -36,9 +36,9 @@ jobs:
         run: make build
       - name: static link
         run: |
-          file bin/pocketsshd-static
-          if readelf -d bin/pocketsshd-static 2>/dev/null | grep -q NEEDED; then
-            echo "bin/pocketsshd-static is dynamically linked"
+          file bin/pocketsshd
+          if readelf -d bin/pocketsshd 2>/dev/null | grep -q NEEDED; then
+            echo "bin/pocketsshd is dynamically linked"
             exit 1
           fi
       - name: tidy drift
@@ -46,4 +46,4 @@ jobs:
           go mod tidy
           git diff --exit-code -- go.mod go.sum
       - name: version
-        run: ./bin/pocketsshd-static version --json
+        run: ./bin/pocketsshd version --json

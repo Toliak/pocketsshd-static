@@ -1,4 +1,4 @@
-// Package forward implements SSH port forwarding for pocketsshd-static:
+// Package forward implements SSH port forwarding for pocketsshd:
 //   - direct-tcpip  : the client's "ssh -L", dialed under the destination policy
 //   - tcpip-forward : the client's "ssh -R", bound under the destination policy
 //

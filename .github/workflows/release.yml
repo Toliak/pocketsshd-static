@@ -30,11 +30,11 @@ jobs:
         run: |
           mkdir -p dist
           go build -trimpath -ldflags '-s -w' \
-            -o "dist/pocketsshd-static-linux-${{ matrix.goarch }}" ./cmd/pocketsshd-static
+            -o "dist/pocketsshd-linux-${{ matrix.goarch }}" ./cmd/pocketsshd
       - uses: actions/upload-artifact@v4
         with:
-          name: pocketsshd-static-linux-${{ matrix.goarch }}
-          path: dist/pocketsshd-static-linux-${{ matrix.goarch }}
+          name: pocketsshd-linux-${{ matrix.goarch }}
+          path: dist/pocketsshd-linux-${{ matrix.goarch }}
 
   release:
     needs: build
@@ -47,13 +47,13 @@ jobs:
       - name: checksums
         run: |
           cd dist
-          sha256sum pocketsshd-static-linux-* > SHA256SUMS
+          sha256sum pocketsshd-linux-* > SHA256SUMS
       - name: publish
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release create "${GITHUB_REF_NAME}" \
             --generate-notes \
-            dist/pocketsshd-static-linux-amd64 \
-            dist/pocketsshd-static-linux-arm64 \
+            dist/pocketsshd-linux-amd64 \
+            dist/pocketsshd-linux-arm64 \
             dist/SHA256SUMS

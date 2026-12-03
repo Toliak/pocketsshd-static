@@ -1,6 +1,6 @@
 # pocketsshd-static
 
-`pocketsshd-static` is a small, rootless, same-user SSH server written in Go for
+`pocketsshd` is a small, rootless, same-user SSH server written in Go for
 disposable development nodes. It replaces stock OpenSSH `sshd` with a single
 static binary that needs no root, no capabilities, and no setuid, and that
 serves only the uid/gid it was started as. It provides remote `exec`, an
@@ -10,7 +10,7 @@ it is not an overlay or a VPN.
 ## Build
 
 ```sh
-CGO_ENABLED=0 go build -trimpath -ldflags '-s -w' -o bin/pocketsshd-static ./cmd/pocketsshd-static
+CGO_ENABLED=0 go build -trimpath -ldflags '-s -w' -o bin/pocketsshd ./cmd/pocketsshd
 ```
 
 The result is a static binary. Interactive sessions additionally need a shell
@@ -25,7 +25,7 @@ Run these from the `pocketsshd-static` directory. The default listen address is
 Generate a host key and note the printed `SHA256:...` fingerprint:
 
 ```sh
-./bin/pocketsshd-static keygen --out host_ed25519
+./bin/pocketsshd keygen --out host_ed25519
 ```
 
 Create `authorized_keys` from an existing client key. This derives the public
@@ -44,7 +44,7 @@ cp ~/.ssh/id_ed25519.pub authorized_keys
 Start the server. SFTP is enabled by default; pass `--sftp=false` to disable it:
 
 ```sh
-./bin/pocketsshd-static serve \
+./bin/pocketsshd serve \
   --host-key host_ed25519 \
   --authorized-keys authorized_keys \
   --sftp
@@ -72,8 +72,8 @@ Pick a different shell, or disable interactive shell and PTY requests while
 leaving `exec`, SFTP, and forwarding enabled:
 
 ```sh
-./bin/pocketsshd-static serve ... --shell /bin/bash
-./bin/pocketsshd-static serve ... --enable-shell=false
+./bin/pocketsshd serve ... --shell /bin/bash
+./bin/pocketsshd serve ... --enable-shell=false
 ```
 
 Forward a local port (`-L`): the server dials `127.0.0.1:80` when you connect
@@ -110,9 +110,9 @@ Chroot confinement and per-key `authorized_keys` options (`command=`,
 ## systemd --user with socket activation
 
 With socket activation, systemd owns the listening socket and passes it to
-`pocketsshd-static` through `LISTEN_PID`/`LISTEN_FDS`.
+`pocketsshd` through `LISTEN_PID`/`LISTEN_FDS`.
 
-Create `~/.config/systemd/user/pocketsshd-static.socket`:
+Create `~/.config/systemd/user/pocketsshd.socket`:
 
 ```ini
 [Socket]
@@ -122,13 +122,13 @@ ListenStream=127.0.0.1:2222
 WantedBy=sockets.target
 ```
 
-Create `~/.config/systemd/user/pocketsshd-static.service`:
+Create `~/.config/systemd/user/pocketsshd.service`:
 
 ```ini
 [Service]
-ExecStart=%h/bin/pocketsshd-static serve \
+ExecStart=%h/bin/pocketsshd serve \
   --socket-activation \
-  --host-key %h/.config/pocketsshd-static/host_ed25519 \
+  --host-key %h/.config/pocketsshd/host_ed25519 \
   --authorized-keys %h/.ssh/authorized_keys \
   --sftp
 Restart=on-failure
@@ -138,7 +138,7 @@ Enable and start it:
 
 ```sh
 systemctl --user daemon-reload
-systemctl --user enable --now pocketsshd-static.socket
+systemctl --user enable --now pocketsshd.socket
 ```
 
-View logs with `journalctl --user -u pocketsshd-static`.
+View logs with `journalctl --user -u pocketsshd`.

@@ -25,7 +25,7 @@ import (
 	"github.com/toliak/pocketsshd-static/internal/session"
 )
 
-// Config describes one pocketsshd-static instance.
+// Config describes one pocketsshd instance.
 type Config struct {
 	HostKey          string
 	AuthorizedKeys   string
@@ -89,7 +89,7 @@ func Serve(ctx context.Context, cfg Config) error {
 		}
 	}()
 
-	log.Info("pocketsshd-static listening", "addr", ln.Addr().String(), "sftp", cfg.EnableSFTP, "shell", !cfg.DisableShell, "home", home)
+	log.Info("pocketsshd listening", "addr", ln.Addr().String(), "sftp", cfg.EnableSFTP, "shell", !cfg.DisableShell, "home", home)
 
 	sess := &session.Handler{Home: home, EnableSFTP: cfg.EnableSFTP, DisableShell: cfg.DisableShell, Shell: cfg.Shell, Log: log}
 	scfg := auth.ServerConfig(signer, allowed)

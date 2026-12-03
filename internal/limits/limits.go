@@ -2,7 +2,7 @@ package limits
 
 import "time"
 
-// Limits bounds the resources a single pocketsshd-static process will spend.
+// Limits bounds the resources a single pocketsshd process will spend.
 type Limits struct {
 	MaxConns    int
 	MaxChannels int
