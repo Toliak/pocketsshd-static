@@ -1,0 +1,8 @@
+bin/
+dist/
+coverage.out
+*.test
+
+# Local quick-start artifacts (see README)
+/host_ed25519
+/authorized_keys
