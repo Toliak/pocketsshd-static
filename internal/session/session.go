@@ -15,7 +15,7 @@ import (
 
 	"golang.org/x/crypto/ssh"
 
-	sftpsrv "github.com/toliak/usersshd/internal/sftp"
+	sftpsrv "github.com/toliak/pocketsshd-static/internal/sftp"
 )
 
 // Handler serves session channels for one connection.

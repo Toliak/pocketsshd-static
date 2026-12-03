@@ -1,4 +1,4 @@
-# usersshd Roadmap
+# pocketsshd-static Roadmap
 
 Target: version `0.2.0`, protocol `2`. Items are not committed beyond that
 scope.
@@ -47,5 +47,5 @@ implemented.
 ## sshnet integration
 
 Integration with the `sshnet` park orchestrator is a separate, later project.
-It will invoke the `usersshd` binary as a separate process through the frozen
-CLI. `usersshd` is a standalone repository with no Go dependency on `sshnet`.
+It will invoke the `pocketsshd-static` binary as a separate process through the frozen
+CLI. `pocketsshd-static` is a standalone repository with no Go dependency on `sshnet`.

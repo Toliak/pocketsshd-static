@@ -17,15 +17,15 @@ import (
 
 	"golang.org/x/crypto/ssh"
 
-	"github.com/toliak/usersshd/internal/auth"
-	"github.com/toliak/usersshd/internal/forward"
-	"github.com/toliak/usersshd/internal/keys"
-	"github.com/toliak/usersshd/internal/limits"
-	"github.com/toliak/usersshd/internal/policy"
-	"github.com/toliak/usersshd/internal/session"
+	"github.com/toliak/pocketsshd-static/internal/auth"
+	"github.com/toliak/pocketsshd-static/internal/forward"
+	"github.com/toliak/pocketsshd-static/internal/keys"
+	"github.com/toliak/pocketsshd-static/internal/limits"
+	"github.com/toliak/pocketsshd-static/internal/policy"
+	"github.com/toliak/pocketsshd-static/internal/session"
 )
 
-// Config describes one usersshd instance.
+// Config describes one pocketsshd-static instance.
 type Config struct {
 	HostKey          string
 	AuthorizedKeys   string
@@ -89,7 +89,7 @@ func Serve(ctx context.Context, cfg Config) error {
 		}
 	}()
 
-	log.Info("usersshd listening", "addr", ln.Addr().String(), "sftp", cfg.EnableSFTP, "shell", !cfg.DisableShell, "home", home)
+	log.Info("pocketsshd-static listening", "addr", ln.Addr().String(), "sftp", cfg.EnableSFTP, "shell", !cfg.DisableShell, "home", home)
 
 	sess := &session.Handler{Home: home, EnableSFTP: cfg.EnableSFTP, DisableShell: cfg.DisableShell, Shell: cfg.Shell, Log: log}
 	scfg := auth.ServerConfig(signer, allowed)

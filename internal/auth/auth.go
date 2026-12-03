@@ -44,7 +44,7 @@ func ParseAuthorizedKeys(data []byte) (map[string]bool, error) {
 // configured, so the SSH library refuses them.
 func ServerConfig(hostKey ssh.Signer, allowed map[string]bool) *ssh.ServerConfig {
 	cfg := &ssh.ServerConfig{
-		ServerVersion: "SSH-2.0-usersshd",
+		ServerVersion: "SSH-2.0-pocketsshd-static",
 		PublicKeyCallback: func(_ ssh.ConnMetadata, key ssh.PublicKey) (*ssh.Permissions, error) {
 			fp := ssh.FingerprintSHA256(key)
 			if !allowed[fp] {

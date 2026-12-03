@@ -17,9 +17,9 @@ import (
 	"github.com/pkg/sftp"
 	"golang.org/x/crypto/ssh"
 
-	"github.com/toliak/usersshd/internal/keys"
-	"github.com/toliak/usersshd/internal/limits"
-	"github.com/toliak/usersshd/internal/server"
+	"github.com/toliak/pocketsshd-static/internal/keys"
+	"github.com/toliak/pocketsshd-static/internal/limits"
+	"github.com/toliak/pocketsshd-static/internal/server"
 )
 
 type testServer struct {

@@ -1,6 +1,6 @@
-# usersshd Design
+# pocketsshd-static Design
 
-`usersshd` is a small, rootless, same-user SSH server written in Go. It is a
+`pocketsshd-static` is a small, rootless, same-user SSH server written in Go. It is a
 focused replacement for stock OpenSSH `sshd` on a "park" of disposable
 development nodes. It is not an overlay or a VPN: it knows nothing about nodes,
 parks, or routing between them.
@@ -15,7 +15,7 @@ keys under `/etc`, PAM, account databases, privilege separation, and
 `setuid`/`setgid` helpers. On a park of short-lived, same-user nodes this is
 both more machinery than needed and hard to run inside a plain user namespace.
 
-`usersshd` provides the small subset of SSH that those nodes actually use —
+`pocketsshd-static` provides the small subset of SSH that those nodes actually use —
 remote command execution, an interactive shell, SFTP, and TCP forwarding —
 while running entirely as the single uid/gid it was started as. There is no
 uid 0, no capability, and no setuid or setgid step. The result is one static
@@ -80,7 +80,7 @@ The command-line interface for v1 is fixed as follows.
 ### `serve`
 
 ```
-usersshd serve --listen <addr> --host-key <file> --authorized-keys <file> \
+pocketsshd-static serve --listen <addr> --host-key <file> --authorized-keys <file> \
   [--sftp] [--enable-shell] [--shell <path>] [--allow <host:port>]... \
   [--socket-activation] [--idle-timeout <dur>] [--max-conns <n>] \
   [--max-channels <n>]
@@ -110,7 +110,7 @@ usersshd serve --listen <addr> --host-key <file> --authorized-keys <file> \
 ### `keygen`
 
 ```
-usersshd keygen --out <file>
+pocketsshd-static keygen --out <file>
 ```
 
 Writes a new ed25519 private key with mode `0600` and prints its
@@ -119,7 +119,7 @@ Writes a new ed25519 private key with mode `0600` and prints its
 ### `version`
 
 ```
-usersshd version [--json]
+pocketsshd-static version [--json]
 ```
 
 Prints human-readable text, or with `--json` exactly:
@@ -201,7 +201,7 @@ Prints human-readable text, or with `--json` exactly:
 
 ## Relationship to sshnet
 
-`usersshd` is a standalone repository. It has no Go dependency on `sshnet` and
+`pocketsshd-static` is a standalone repository. It has no Go dependency on `sshnet` and
 does not import it. A future park orchestrator in `sshnet` may invoke the
-`usersshd` binary as a separate process, but the boundary is the frozen CLI
+`pocketsshd-static` binary as a separate process, but the boundary is the frozen CLI
 above, not a shared library.

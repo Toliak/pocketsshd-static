@@ -1,6 +1,6 @@
 GO ?= go
 BIN := bin
-BINARY := $(BIN)/usersshd
+BINARY := $(BIN)/pocketsshd-static
 
 .PHONY: all build test test-race lint verify check clean
 
@@ -8,7 +8,7 @@ all: build
 
 build:
 	@mkdir -p $(BIN)
-	CGO_ENABLED=0 $(GO) build -trimpath -ldflags '-s -w' -o $(BINARY) ./cmd/usersshd
+	CGO_ENABLED=0 $(GO) build -trimpath -ldflags '-s -w' -o $(BINARY) ./cmd/pocketsshd-static
 
 test:
 	$(GO) test ./...

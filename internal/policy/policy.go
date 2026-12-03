@@ -1,5 +1,5 @@
 // Package policy decides which destinations a node may dial (ssh -L) or bind
-// (ssh -R). It is the only thing that keeps usersshd from acting as a proxy
+// (ssh -R). It is the only thing that keeps pocketsshd-static from acting as a proxy
 // into anything beyond the local services it is configured to expose.
 package policy
 

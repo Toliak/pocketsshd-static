@@ -1,4 +1,4 @@
-module github.com/toliak/usersshd
+module github.com/toliak/pocketsshd-static
 
 go 1.26.5
 

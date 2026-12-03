@@ -16,7 +16,7 @@ import (
 
 // ptyRequestMsg mirrors the RFC 4254 pty-req payload. Modelist is accepted but
 // intentionally ignored: shells and full-screen programs configure their own
-// termios, so usersshd does not apply the client's encoded terminal modes.
+// termios, so pocketsshd-static does not apply the client's encoded terminal modes.
 type ptyRequestMsg struct {
 	Term     string
 	Columns  uint32

@@ -1,4 +1,4 @@
-// Package forward implements SSH port forwarding for usersshd:
+// Package forward implements SSH port forwarding for pocketsshd-static:
 //   - direct-tcpip  : the client's "ssh -L", dialed under the destination policy
 //   - tcpip-forward : the client's "ssh -R", bound under the destination policy
 //
@@ -17,7 +17,7 @@ import (
 
 	"golang.org/x/crypto/ssh"
 
-	"github.com/toliak/usersshd/internal/policy"
+	"github.com/toliak/pocketsshd-static/internal/policy"
 )
 
 // Manager handles forwarding for one SSH connection.
