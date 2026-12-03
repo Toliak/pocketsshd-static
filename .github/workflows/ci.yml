@@ -1,0 +1,49 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    env:
+      GOTOOLCHAIN: auto
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          check-latest: true
+      - name: module verify
+        run: go mod verify
+      - name: gofmt
+        run: |
+          out="$(gofmt -l .)"
+          if [ -n "$out" ]; then
+            echo "gofmt needed:"
+            echo "$out"
+            exit 1
+          fi
+      - name: vet
+        run: go vet ./...
+      - name: test
+        run: go test -race -count=1 ./...
+      - name: build
+        run: make build
+      - name: static link
+        run: |
+          file bin/usersshd
+          if readelf -d bin/usersshd 2>/dev/null | grep -q NEEDED; then
+            echo "bin/usersshd is dynamically linked"
+            exit 1
+          fi
+      - name: tidy drift
+        run: |
+          go mod tidy
+          git diff --exit-code -- go.mod go.sum
+      - name: version
+        run: ./bin/usersshd version --json
