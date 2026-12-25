@@ -43,6 +43,11 @@ func generateSigner(t *testing.T) ssh.Signer {
 
 func startServer(t *testing.T, sftpEnabled bool, allow []string, opts ...func(*server.Config)) *testServer {
 	t.Helper()
+	return startServerWith(t, sftpEnabled, allow, nil, opts...)
+}
+
+func startServerWith(t *testing.T, sftpEnabled bool, allow []string, setup func(*server.Config, ssh.Signer, string), opts ...func(*server.Config)) *testServer {
+	t.Helper()
 	home := t.TempDir()
 
 	hostKeyPath := filepath.Join(home, "host_key")
@@ -62,13 +67,16 @@ func startServer(t *testing.T, sftpEnabled bool, allow []string, opts ...func(*s
 	}
 
 	cfg := server.Config{
-		HostKey:        hostKeyPath,
-		AuthorizedKeys: authPath,
-		Listener:       ln,
-		EnableSFTP:     sftpEnabled,
-		Allow:          allow,
-		Home:           home,
-		Limits:         limits.Limits{MaxConns: 8, MaxChannels: 8},
+		HostKey:            hostKeyPath,
+		AuthorizedKeysFile: authPath,
+		Listener:           ln,
+		EnableSFTP:         sftpEnabled,
+		Allow:              allow,
+		Home:               home,
+		Limits:             limits.Limits{MaxConns: 8, MaxChannels: 8},
+	}
+	if setup != nil {
+		setup(&cfg, clientSigner, authPath)
 	}
 	for _, opt := range opts {
 		opt(&cfg)
@@ -281,6 +289,43 @@ func TestSFTPDisabled(t *testing.T) {
 		_ = sc.Close()
 		t.Fatal("sftp should be refused when disabled")
 	}
+}
+
+func TestAuthInlineKey(t *testing.T) {
+	s := startServerWith(t, false, nil, func(cfg *server.Config, signer ssh.Signer, _ string) {
+		cfg.AuthorizedKeysFile = ""
+		cfg.AuthorizedKeys = []string{string(ssh.MarshalAuthorizedKey(signer.PublicKey()))}
+	})
+	sess, err := s.client.NewSession()
+	if err != nil {
+		t.Fatalf("session: %v", err)
+	}
+	defer sess.Close()
+	out, err := sess.Output("printf inline")
+	if err != nil {
+		t.Fatalf("exec: %v", err)
+	}
+	if string(out) != "inline" {
+		t.Fatalf("output = %q, want inline", out)
+	}
+}
+
+func TestAuthUnionFileAndInline(t *testing.T) {
+	inlineSigner := generateSigner(t)
+	s := startServerWith(t, false, nil, func(cfg *server.Config, _ ssh.Signer, _ string) {
+		cfg.AuthorizedKeys = []string{string(ssh.MarshalAuthorizedKey(inlineSigner.PublicKey()))}
+	})
+
+	client, err := ssh.Dial("tcp", s.addr, &ssh.ClientConfig{
+		User:            "tester",
+		Auth:            []ssh.AuthMethod{ssh.PublicKeys(inlineSigner)},
+		HostKeyCallback: ssh.InsecureIgnoreHostKey(),
+		Timeout:         3 * time.Second,
+	})
+	if err != nil {
+		t.Fatalf("inline key dial: %v", err)
+	}
+	_ = client.Close()
 }
 
 func TestAuthRejected(t *testing.T) {

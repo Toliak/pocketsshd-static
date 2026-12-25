@@ -27,18 +27,19 @@ import (
 
 // Config describes one pocketsshd instance.
 type Config struct {
-	HostKey          string
-	AuthorizedKeys   string
-	Listen           string
-	Listener         net.Listener
-	SocketActivation bool
-	EnableSFTP       bool
-	DisableShell     bool
-	Shell            string
-	Allow            []string
-	Home             string
-	Limits           limits.Limits
-	Log              *slog.Logger
+	HostKey            string
+	AuthorizedKeysFile string
+	AuthorizedKeys     []string
+	Listen             string
+	Listener           net.Listener
+	SocketActivation   bool
+	EnableSFTP         bool
+	DisableShell       bool
+	Shell              string
+	Allow              []string
+	Home               string
+	Limits             limits.Limits
+	Log                *slog.Logger
 }
 
 // Serve runs until ctx is cancelled or the listener fails.
@@ -52,7 +53,7 @@ func Serve(ctx context.Context, cfg Config) error {
 	if err != nil {
 		return err
 	}
-	allowed, err := auth.AuthorizedKeys(cfg.AuthorizedKeys)
+	allowed, err := auth.LoadAuthorizedKeys(cfg.AuthorizedKeysFile, cfg.AuthorizedKeys)
 	if err != nil {
 		return err
 	}

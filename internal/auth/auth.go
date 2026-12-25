@@ -19,6 +19,34 @@ func AuthorizedKeys(path string) (map[string]bool, error) {
 	return ParseAuthorizedKeys(data)
 }
 
+// LoadAuthorizedKeys combines keys from an optional authorized_keys file and
+// inline authorized_keys strings into one fingerprint set.
+func LoadAuthorizedKeys(file string, inline []string) (map[string]bool, error) {
+	allowed := make(map[string]bool)
+	if file != "" {
+		keys, err := AuthorizedKeys(file)
+		if err != nil {
+			return nil, err
+		}
+		for fp := range keys {
+			allowed[fp] = true
+		}
+	}
+	for i, s := range inline {
+		keys, err := ParseAuthorizedKeys([]byte(s))
+		if err != nil {
+			return nil, fmt.Errorf("authorized-key %d: %w", i+1, err)
+		}
+		for fp := range keys {
+			allowed[fp] = true
+		}
+	}
+	if len(allowed) == 0 {
+		return nil, errors.New("no authorized keys configured")
+	}
+	return allowed, nil
+}
+
 // ParseAuthorizedKeys parses authorized_keys content into a fingerprint set.
 func ParseAuthorizedKeys(data []byte) (map[string]bool, error) {
 	allowed := make(map[string]bool)

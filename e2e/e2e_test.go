@@ -65,7 +65,7 @@ func freeAddr(t *testing.T) string {
 	return addr
 }
 
-func clientKey(t *testing.T, dir string) (ssh.Signer, string) {
+func newClientSigner(t *testing.T) ssh.Signer {
 	t.Helper()
 	_, priv, err := ed25519.GenerateKey(rand.Reader)
 	if err != nil {
@@ -75,6 +75,12 @@ func clientKey(t *testing.T, dir string) (ssh.Signer, string) {
 	if err != nil {
 		t.Fatalf("client signer: %v", err)
 	}
+	return signer
+}
+
+func clientKey(t *testing.T, dir string) (ssh.Signer, string) {
+	t.Helper()
+	signer := newClientSigner(t)
 	path := filepath.Join(dir, "authorized_keys")
 	if err := os.WriteFile(path, ssh.MarshalAuthorizedKey(signer.PublicKey()), 0o600); err != nil {
 		t.Fatalf("authorized_keys: %v", err)
@@ -152,7 +158,7 @@ func TestServeEphemeralHostKey(t *testing.T) {
 	dir := t.TempDir()
 	signer, authPath := clientKey(t, dir)
 	addr := freeAddr(t)
-	srv := startServe(t, "--listen", addr, "--authorized-keys", authPath, "--home", dir)
+	srv := startServe(t, "--listen", addr, "--authorized-keys-file", authPath, "--home", dir)
 
 	client := dialSSH(t, addr, signer)
 	sess, err := client.NewSession()
@@ -200,7 +206,7 @@ func TestKeygenAndServePersistentHostKey(t *testing.T) {
 
 	signer, authPath := clientKey(t, dir)
 	addr := freeAddr(t)
-	srv := startServe(t, "--listen", addr, "--host-key", keyPath, "--authorized-keys", authPath, "--home", dir)
+	srv := startServe(t, "--listen", addr, "--host-key", keyPath, "--authorized-keys-file", authPath, "--home", dir)
 	client := dialSSH(t, addr, signer)
 	sess, err := client.NewSession()
 	if err != nil {
@@ -229,7 +235,7 @@ func TestServeMissingHostKeyFails(t *testing.T) {
 		"serve",
 		"--listen", "127.0.0.1:0",
 		"--host-key", filepath.Join(dir, "missing_host_key"),
-		"--authorized-keys", authPath,
+		"--authorized-keys-file", authPath,
 	)
 	out, err := cmd.CombinedOutput()
 	if err == nil {
@@ -237,6 +243,74 @@ func TestServeMissingHostKeyFails(t *testing.T) {
 	}
 	if !strings.Contains(string(out), "read key") {
 		t.Fatalf("output = %q, want read key error", out)
+	}
+}
+
+func TestServeInlineAuthorizedKeys(t *testing.T) {
+	requireE2E(t)
+	dir := t.TempDir()
+	inlineSigner := newClientSigner(t)
+	secondSigner := newClientSigner(t)
+	unauthorized := newClientSigner(t)
+	fileSigner, authPath := clientKey(t, dir)
+	addr := freeAddr(t)
+	startServe(t,
+		"--listen", addr,
+		"--authorized-keys-file", authPath,
+		"--authorized-key", strings.TrimSpace(string(ssh.MarshalAuthorizedKey(inlineSigner.PublicKey()))),
+		"--authorized-key", "no-pty "+strings.TrimSpace(string(ssh.MarshalAuthorizedKey(secondSigner.PublicKey()))),
+		"--home", dir,
+	)
+
+	for name, signer := range map[string]ssh.Signer{
+		"file":   fileSigner,
+		"inline": inlineSigner,
+		"second": secondSigner,
+	} {
+		t.Run(name, func(t *testing.T) {
+			client := dialSSH(t, addr, signer)
+			sess, err := client.NewSession()
+			if err != nil {
+				t.Fatalf("session: %v", err)
+			}
+			defer sess.Close()
+			out, err := sess.CombinedOutput("printf hello")
+			if err != nil {
+				t.Fatalf("exec: %v", err)
+			}
+			if got := string(out); got != "hello" {
+				t.Fatalf("output = %q, want %q", got, "hello")
+			}
+		})
+	}
+
+	client, err := ssh.Dial("tcp", addr, &ssh.ClientConfig{
+		User:            "tester",
+		Auth:            []ssh.AuthMethod{ssh.PublicKeys(unauthorized)},
+		HostKeyCallback: ssh.InsecureIgnoreHostKey(),
+		Timeout:         3 * time.Second,
+	})
+	if err == nil {
+		_ = client.Close()
+		t.Fatal("unauthorized key should be rejected")
+	}
+}
+
+func TestServeRequiresAuthorizedKeySource(t *testing.T) {
+	requireE2E(t)
+	dir := t.TempDir()
+	cmd := exec.Command(
+		binaryPath(t),
+		"serve",
+		"--listen", "127.0.0.1:0",
+		"--home", dir,
+	)
+	out, err := cmd.CombinedOutput()
+	if err == nil {
+		t.Fatalf("serve succeeded without authorized keys:\n%s", out)
+	}
+	if !strings.Contains(string(out), "--authorized-key") {
+		t.Fatalf("output = %q, want authorized key error", out)
 	}
 }
 
@@ -274,7 +348,7 @@ func TestOpenSSHClientExec(t *testing.T) {
 	}
 
 	addr := freeAddr(t)
-	startServe(t, "--listen", addr, "--host-key", keyPath, "--authorized-keys", authPath, "--home", dir)
+	startServe(t, "--listen", addr, "--host-key", keyPath, "--authorized-keys-file", authPath, "--home", dir)
 	host, port, err := net.SplitHostPort(addr)
 	if err != nil {
 		t.Fatalf("split addr: %v", err)

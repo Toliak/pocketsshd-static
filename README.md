@@ -50,9 +50,22 @@ Start the server. SFTP is enabled by default; pass `--sftp=false` to disable it:
 ```sh
 ./bin/pocketsshd serve \
   --host-key host_ed25519 \
-  --authorized-keys authorized_keys \
+  --authorized-keys-file authorized_keys \
   --sftp
 ```
+
+Alternatively, pass public keys directly with repeatable `--authorized-key`
+flags. Shell quoting is required because a key contains spaces:
+
+```sh
+./bin/pocketsshd serve \
+  --host-key host_ed25519 \
+  --authorized-key "$(cat ~/.ssh/id_ed25519.pub)" \
+  --sftp
+```
+
+`--authorized-key` and `--authorized-keys-file` may be combined; all configured
+keys are accepted. At least one of the two flags is required.
 
 Connect and run a command. The SSH username is cosmetic and ignored:
 
@@ -149,7 +162,7 @@ Create `~/.config/systemd/user/pocketsshd.service`:
 ExecStart=%h/bin/pocketsshd serve \
   --socket-activation \
   --host-key %h/.config/pocketsshd/host_ed25519 \
-  --authorized-keys %h/.ssh/authorized_keys \
+  --authorized-keys-file %h/.ssh/authorized_keys \
   --sftp
 Restart=on-failure
 ```

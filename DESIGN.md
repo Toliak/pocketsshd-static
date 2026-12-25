@@ -60,7 +60,7 @@ lifecycle and dispatches accepted channels and global requests.
 | Package | Responsibility |
 | --- | --- |
 | `keys` | Generate, persist, and load the ed25519 host key. Keys are PKCS#8 PEM so OpenSSH tooling such as `ssh-keygen -lf` can read them. |
-| `auth` | Parse an OpenSSH `authorized_keys` file and expose a fingerprint set. Only public-key auth is configured. |
+| `auth` | Parse OpenSSH `authorized_keys` files and inline public-key strings and expose a fingerprint set. Only public-key auth is configured. |
 | `policy` | Hold the destination policy for forwarding and answer allow/deny for a requested `host:port` before any dial or bind. |
 | `session` | Serve `session` channels: `exec` and an interactive login `shell`, with a PTY when `pty-req` was sent; `subsystem=sftp`. Reject `x11-req` and agent forwarding. |
 | `forward` | Implement `direct-tcpip` (client `-L`) and `tcpip-forward` / `cancel-tcpip-forward` (client `-R`), enforcing policy. |
@@ -81,7 +81,8 @@ The command-line interface for v1 is fixed as follows.
 ### `serve`
 
 ```
-pocketsshd serve --listen <addr> [--host-key <file>] --authorized-keys <file> \
+pocketsshd serve --listen <addr> [--host-key <file>] \
+  [--authorized-key <key>]... [--authorized-keys-file <file>] \
   [--sftp] [--enable-shell] [--shell <path>] [--allow <host:port>]... \
   [--socket-activation] [--idle-timeout <dur>] [--max-conns <n>] \
   [--max-channels <n>]
@@ -91,8 +92,12 @@ pocketsshd serve --listen <addr> [--host-key <file>] --authorized-keys <file> \
 - `--host-key` is an ed25519 private key in PKCS#8 PEM. When omitted,
   `pocketsshd` generates an ephemeral in-memory host key and logs a warning
   with its fingerprint. The fingerprint changes on every restart.
-- `--authorized-keys` is an OpenSSH `authorized_keys` file; options in front of
-  keys are ignored.
+- `--authorized-key` is a repeatable inline OpenSSH public key; options in front
+  of the key are ignored.
+- `--authorized-keys-file` is an OpenSSH `authorized_keys` file; options in front
+  of keys are ignored. At least one of `--authorized-key` or
+  `--authorized-keys-file` is required, and when both are given all keys are
+  accepted.
 - `--sftp` enables the `sftp` subsystem (default `true`).
 - `--enable-shell` allows interactive `shell` and `pty-req` requests (default
   `true`). When `false`, `exec`, SFTP, and forwarding still work, but `shell`

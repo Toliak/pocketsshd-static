@@ -55,7 +55,9 @@ func serve(args []string) {
 	fs := flag.NewFlagSet("serve", flag.ExitOnError)
 	listen := fs.String("listen", "127.0.0.1:2222", "listen address")
 	hostKey := fs.String("host-key", "", "ed25519 host key path (omit for an ephemeral in-memory key)")
-	authKeys := fs.String("authorized-keys", "", "authorized_keys path")
+	authKeysFile := fs.String("authorized-keys-file", "", "authorized_keys file path")
+	var authKeys stringList
+	fs.Var(&authKeys, "authorized-key", "authorized OpenSSH public key (repeatable)")
 	enableSFTP := fs.Bool("sftp", true, "enable the sftp subsystem")
 	enableShell := fs.Bool("enable-shell", true, "allow interactive shell and PTY requests")
 	shell := fs.String("shell", "/bin/sh", "shell binary used for exec and the interactive shell")
@@ -68,8 +70,8 @@ func serve(args []string) {
 	fs.Var(&allow, "allow", "allowed destination host:port (repeatable; port may be '*')")
 	_ = fs.Parse(args)
 
-	if *authKeys == "" {
-		fatal(fmt.Errorf("serve: --authorized-keys is required"))
+	if *authKeysFile == "" && len(authKeys) == 0 {
+		fatal(fmt.Errorf("serve: at least one of --authorized-key or --authorized-keys-file is required"))
 	}
 	if os.Geteuid() == 0 {
 		slog.Warn("pocketsshd is running as root; it is designed for a single non-root user")
@@ -79,15 +81,16 @@ func serve(args []string) {
 	defer stop()
 
 	err := server.Serve(ctx, server.Config{
-		HostKey:          *hostKey,
-		AuthorizedKeys:   *authKeys,
-		Listen:           *listen,
-		SocketActivation: *socketActivation,
-		EnableSFTP:       *enableSFTP,
-		DisableShell:     !*enableShell,
-		Shell:            *shell,
-		Allow:            allow,
-		Home:             *home,
+		HostKey:            *hostKey,
+		AuthorizedKeysFile: *authKeysFile,
+		AuthorizedKeys:     authKeys,
+		Listen:             *listen,
+		SocketActivation:   *socketActivation,
+		EnableSFTP:         *enableSFTP,
+		DisableShell:       !*enableShell,
+		Shell:              *shell,
+		Allow:              allow,
+		Home:               *home,
 		Limits: limits.Limits{
 			MaxConns:    *maxConns,
 			MaxChannels: *maxChannels,
