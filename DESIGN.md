@@ -67,7 +67,7 @@ lifecycle and dispatches accepted channels and global requests.
 | `sftp` | Serve SFTP through `github.com/pkg/sftp`, rooted at the user's home directory. |
 | `limits` | Enforce maximum connections, maximum channels per connection, and the optional idle timeout. |
 | `server` | Build the `ssh.ServerConfig`, accept connections, apply limits, and route channels and global requests. |
-| `cmd` | Command-line entry point for `serve`, `keygen`, and `version`. |
+| `cmd` | Command-line entry point for `serve`, `keygen`, `version`, and `completion`. |
 
 Data flow: `cmd` parses flags and loads keys and authorized fingerprints; the
 `server` package accepts SSH connections, authenticates against `auth`, applies
@@ -85,7 +85,7 @@ pocketsshd serve --listen <addr> [--host-key <file>] \
   [--authorized-key <key>]... [--authorized-keys-file <file>] \
   [--sftp] [--enable-shell] [--shell <path>] [--allow <host:port>]... \
   [--socket-activation] [--idle-timeout <dur>] [--max-conns <n>] \
-  [--max-channels <n>]
+  [--max-channels <n>] [--home <dir>]
 ```
 
 - `--listen` defaults to `127.0.0.1:2222`.
@@ -136,6 +136,15 @@ Prints human-readable text, or with `--json` exactly:
 ```json
 {"version":"<VERSION>","protocol":2,"features":["exec","shell","sftp","pty","direct-tcpip","tcpip-forward"]}
 ```
+
+### `completion`
+
+```
+pocketsshd completion zsh
+```
+
+Writes a zsh completion script to stdout. Only `zsh` is supported; a missing
+or unsupported shell argument is an error and exits `1`.
 
 ## Protocol behavior
 

@@ -314,6 +314,39 @@ func TestServeRequiresAuthorizedKeySource(t *testing.T) {
 	}
 }
 
+func TestCompletionZsh(t *testing.T) {
+	requireE2E(t)
+	bin := binaryPath(t)
+
+	out, err := exec.Command(bin, "completion", "zsh").CombinedOutput()
+	if err != nil {
+		t.Fatalf("completion zsh: %v\n%s", err, out)
+	}
+	script := string(out)
+	if !strings.HasPrefix(script, "#compdef pocketsshd\n") {
+		t.Fatalf("completion output starts with %q, want #compdef pocketsshd", script[:min(len(script), 40)])
+	}
+	for _, want := range []string{"serve", "keygen", "version", "completion", "--authorized-key", "--allow", "--json"} {
+		if !strings.Contains(script, want) {
+			t.Fatalf("completion output is missing %q", want)
+		}
+	}
+
+	for _, args := range [][]string{
+		{"completion"},
+		{"completion", "fish"},
+		{"completion", "zsh", "extra"},
+	} {
+		out, err := exec.Command(bin, args...).CombinedOutput()
+		if err == nil {
+			t.Fatalf("%v succeeded:\n%s", args, out)
+		}
+		if !strings.Contains(string(out), "completion:") {
+			t.Fatalf("%v output = %q, want completion error", args, out)
+		}
+	}
+}
+
 func TestOpenSSHClientExec(t *testing.T) {
 	requireE2E(t)
 	sshPath, err := exec.LookPath("ssh")

@@ -1,0 +1,77 @@
+#compdef pocketsshd
+
+_pocketsshd() {
+  local curcontext="$curcontext" state line
+  typeset -A opt_args
+
+  _arguments -C \
+    '1:command:->command' \
+    '*::arg:->args'
+
+  case "$state" in
+    command)
+      local -a commands
+      commands=(
+        'serve:run the SSH server'
+        'keygen:generate an ed25519 host key and print its fingerprint'
+        'version:print version and capabilities'
+        'completion:print shell completion scripts'
+      )
+      _describe 'command' commands
+      ;;
+    args)
+      case "${line[1]}" in
+        serve)
+          local -a args
+          args=(
+            '--listen[listen address]:address:'
+            '--host-key[ed25519 host key path (omit for an ephemeral in-memory key)]:file:_files'
+            '--authorized-keys-file[authorized_keys file path]:file:_files'
+            '*--authorized-key[authorized OpenSSH public key (repeatable)]:public key:'
+            '--sftp[enable the sftp subsystem]'
+            '--enable-shell[allow interactive shell and PTY requests]'
+            '--shell[shell binary used for exec and the interactive shell]:shell:_files'
+            '--socket-activation[use a systemd socket-activated listener]'
+            '--idle-timeout[per-connection idle timeout (0 disables)]:duration:'
+            '--max-conns[maximum concurrent connections]:connections:'
+            '--max-channels[maximum channels per connection]:channels:'
+            '--home[home directory for sessions and sftp]:directory:_files -/'
+            '*--allow[allowed destination host:port (repeatable; port may be '\''*'\'')]:host\:port:'
+          )
+          [[ "$PREFIX" == --sftp=* ]] && args+=(
+            '--sftp=-[enable or disable the sftp subsystem]:bool:(true false)'
+          )
+          [[ "$PREFIX" == --enable-shell=* ]] && args+=(
+            '--enable-shell=-[allow or disallow interactive shell and PTY requests]:bool:(true false)'
+          )
+          [[ "$PREFIX" == --socket-activation=* ]] && args+=(
+            '--socket-activation=-[enable or disable socket activation]:bool:(true false)'
+          )
+          _arguments "${args[@]}"
+          ;;
+        keygen)
+          _arguments \
+            '--out[private key output path]:file:_files' \
+            ;;
+        version)
+          local -a args
+          args=('--json[print JSON]')
+          [[ "$PREFIX" == --json=* ]] && args+=(
+            '--json=-[print JSON]:bool:(true false)'
+          )
+          _arguments "${args[@]}"
+          ;;
+        completion)
+          _arguments \
+            '1:shell:(zsh)' \
+            ;;
+      esac
+      ;;
+  esac
+}
+
+if [[ "$funcstack[1]" = "_pocketsshd" ]]; then
+  _pocketsshd "$@"
+else
+  compdef _pocketsshd pocketsshd
+fi

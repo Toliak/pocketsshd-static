@@ -112,6 +112,29 @@ By default all forwarding destinations are allowed. Use repeatable
 list, for example `--allow 10.0.0.5:5432`. The host `0.0.0.0` matches any
 destination.
 
+## Shell completion
+
+Generate a zsh completion script and place it on your `fpath`:
+
+```sh
+mkdir -p ~/.zsh/completions
+./bin/pocketsshd completion zsh > ~/.zsh/completions/_pocketsshd
+```
+
+In `~/.zshrc`, make sure that directory is on `fpath` before the completion
+system is initialized:
+
+```zsh
+fpath=(~/.zsh/completions $fpath)
+autoload -Uz compinit && compinit
+```
+
+Alternatively, load it for the current shell after completion is initialized:
+
+```zsh
+eval "$(./bin/pocketsshd completion zsh)"
+```
+
 ## Not implemented
 
 The following are intentionally out of scope:

@@ -13,9 +13,10 @@ is not an overlay or a VPN. Protocol is `2`; the release version lives in
 - Root = docs (`README.md`, `DESIGN.md`, `ROADMAP.md`, `AGENTS.md`),
   `VERSION`, `version.go`, `Makefile`, `go.mod`/`go.sum`, `.gitignore`,
   `.github/workflows/{ci,release}.yml`, generated `bin/`.
-- `cmd/pocketsshd/` — CLI entry point: `serve`, `keygen`, `version`; wires
-  flags into `server.Config` and `limits.Limits`, installs SIGINT/SIGTERM
-  handling, warns when running as root.
+- `cmd/pocketsshd/` — CLI entry point: `serve`, `keygen`, `version`, and
+  `completion`; wires flags into `server.Config` and `limits.Limits`, installs
+  SIGINT/SIGTERM handling, warns when running as root. The zsh completion
+  script is embedded from `cmd/pocketsshd/completions/_pocketsshd`.
 - `internal/keys` — generate/persist/load the ed25519 host key (PKCS#8 PEM so
   `ssh-keygen -lf` works); in-memory ephemeral key generation.
 - `internal/auth` — parse OpenSSH `authorized_keys` files and inline public
@@ -68,12 +69,15 @@ is not an overlay or a VPN. Protocol is `2`; the release version lives in
   `policy` default/wildcard/explicit/bind/invalid, `session` helpers (winsize
   clamp, env allowlist, login argv, pty/window payloads), and `server`
   exec/exit status/env/SFTP/auth/forwarding/PTY/shell/limits/channel rejection.
-  The server tests need a usable `/bin/sh` and Linux PTY/devpts.
+  The server tests need a usable `/bin/sh` and Linux PTY/devpts. `cmd` tests
+  check that the embedded zsh completion script covers registered flags and
+  passes `zsh -n` when zsh is on `PATH`.
 - `e2e/` is opt-in and binary-level: `requireE2E` skips unless
   `POCKETSSHD_E2E=1`; `binaryPath` defaults to `../bin/pocketsshd` (override with
   `POCKETSSHD_BIN`). Tests spawn the compiled binary with `serve`, exercise
-  ephemeral/persistent host keys, inline/required authorized keys, and the real
-  OpenSSH client (`ssh`/`ssh-keygen`, skipped if not on `PATH`).
+  ephemeral/persistent host keys, inline/required authorized keys, completion
+  output, and the real OpenSSH client (`ssh`/`ssh-keygen`, skipped if not on
+  `PATH`).
 - Prefer extending in-package integration tests for protocol behavior and the
   e2e suite for CLI/process/OpenSSH-client behavior.
 - Policy expectations are load-bearing: empty `--allow` yields `Default()` which
@@ -84,10 +88,14 @@ is not an overlay or a VPN. Protocol is `2`; the release version lives in
 ## Conventions
 
 - CLI is frozen (see `DESIGN.md`): `serve`, `keygen --out <file>`, `version
-  [--json]`. `version --json` must print exactly
+  [--json]`, `completion zsh`. `version --json` must print exactly
   `{"version":"<VERSION>","protocol":2,"features":["exec","shell","sftp","pty","direct-tcpip","tcpip-forward"]}`.
   Add a new protocol feature only by updating `features` and protocol
   documentation together.
+- `completion zsh` prints the embedded zsh completion script to stdout; this is
+  the only supported shell. When adding or renaming a CLI flag, update
+  `cmd/pocketsshd/completions/_pocketsshd`; the unit test checks that every
+  flag registered in `main.go` is covered.
 - `serve` flags: `--listen` (default `127.0.0.1:2222`), `--host-key`,
   repeatable `--authorized-key`, `--authorized-keys-file` (at least one source
   required; both unions), `--sftp` (default true), `--enable-shell` (default
